@@ -241,6 +241,14 @@
   .hv-card small{display:inline-block;margin-top:14px;padding:5px 12px;border-radius:999px;background:var(--cream);font-size:13px;color:var(--ink-2)}
   .hhow{margin:28px 0 0;border-radius:24px;overflow:hidden;border:1px solid var(--line);background:#fff}
   .hhow img{display:block;width:100%;height:auto}
+  .hs-photo{position:relative;isolation:isolate;background-size:cover;background-position:center;background-color:var(--cream)}
+  .hs-photo::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+  .hs-how::before{background:linear-gradient(180deg,rgba(250,244,238,.9) 0%,rgba(250,244,238,.72) 45%,rgba(250,244,238,.6) 100%)}
+  .hs-green.hs-photo::before{background:linear-gradient(90deg,rgba(239,246,238,.94) 0%,rgba(239,246,238,.8) 50%,rgba(239,246,238,.45) 100%)}
+  .hs-photo .hsteps li{box-shadow:0 10px 30px rgba(0,0,0,.08)}
+  .hs-credit{position:absolute;right:14px;bottom:10px;font-size:11px;color:rgba(40,30,25,.65);background:rgba(255,255,255,.7);padding:2px 8px;border-radius:999px;text-decoration:none}
+  .hs-credit:hover{text-decoration:underline}
+  @media (max-width:860px){ .hs-green.hs-photo::before{background:linear-gradient(180deg,rgba(239,246,238,.92),rgba(239,246,238,.8))} }
   .hsteps{list-style:none;padding:0;margin:28px 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
   .hsteps li{background:#fff;border:1px solid var(--line);border-radius:24px;overflow:hidden;display:flex;flex-direction:column}
   .hs-alt .hsteps li{background:var(--cream)}
@@ -1835,6 +1843,11 @@ let query="";
 /* Accueil en 7 parties (inspiré de la page d'accueil de Lime) :
    1 bienvenue + app · 2 nos véhicules · 3 comment l'utiliser (schéma) · 4 où rouler · 5 tarifs et pass · 6 sécurité · 7 durabilité */
 const HOME_PHOTO={file:"Guy with an electric VOI scooter in Helsinki, Finland, 2019.jpg", author:"Ilkka Jukarainen"};
+/* Photos de fond (Wikimedia Commons, licences libres) */
+const HOW_BG={file:"Voi bikes, St Bernard's Bridge - geograph.org.uk - 8318490.jpg", author:"Craig Wallace", lic:"CC BY-SA 2.0"};
+const GREEN_BG={file:"English Garden, Munchen.JPG", author:"Nicola Giorgione", lic:"Wikimedia Commons"};
+const WMBG=f=>"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(f.replace(/ /g,"_")).replace(/'/g,"%27")+"?width=1800";
+const bgCredit=b=>`<a class="hs-credit" href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(b.file.replace(/ /g,"_")).replace(/'/g,"%27")}" target="_blank" rel="noopener">Photo : ${esc(b.author)} · ${esc(b.lic)}</a>`;
 const HOME_VEHICLES=[
   ["🚲","Vélo électrique","L'assistance électrique vous emmène plus loin sans effort, même dans les côtes. Avec un panier pour vos affaires.","Le véhicule Voi à Paris, Nantes et Marseille"],
   ["🛴","Trottinette électrique","Légère et rapide à prendre en main, pour les petits trajets du quotidien et les derniers kilomètres.","Selon la ville : pas de trottinettes partagées à Paris"]
@@ -1883,18 +1896,18 @@ function renderHome(){
     <div class="hv">${HOME_VEHICLES.map(v=>`<article class="hv-card"><span class="hv-ic">${v[0]}</span><h3>${esc(v[1])}</h3><p>${esc(v[2])}</p><small>${esc(v[3])}</small></article>`).join("")}</div>
   </div></section>
 
-  <section class="hs hs-alt" aria-labelledby="h-how"><div class="wrap">
+  <section class="hs hs-alt hs-photo hs-how" aria-labelledby="h-how" style="background-image:url('${WMBG(HOW_BG.file)}')"><div class="wrap">
     <span class="eyebrow">Comment ça marche ?</span>
     <h2 id="h-how">Prêt à rouler en 4 étapes</h2>
     <ol class="hsteps">${HOME_STEPS.map((x,i)=>`<li><img src="img/etape-${i+1}.jpg" width="640" height="361" loading="lazy" alt=""><div class="hst"><span class="hn">${i+1}</span><b>${esc(x[0])}</b><p>${esc(x[1])}</p></div></li>`).join("")}</ol>
-  </div></section>
+  </div>${bgCredit(HOW_BG)}</section>
 
   <section class="hs" aria-labelledby="h-where"><div class="wrap hsplit">
     <div><span class="eyebrow">Où rouler ?</span>
       <h2 id="h-where"><span class="voi-c">Voi</span> partout en Europe</h2>
       <p class="hs-lead">Une seule app, le même compte, dans toutes nos villes.</p>
       <a class="btn coral" href="#pays">Trouver mon pays →</a></div>
-    <div class="hfigs">${VOI_FIGURES.map(k=>`<div><b>${k[0]}</b><span>${esc(k[1])}</span></div>`).join("")}</div>
+    <div class="hfigs">${VOI_FIGURES.map(k=>`<div><b class="cnt">${k[0]}</b><span>${esc(k[1])}</span></div>`).join("")}</div>
   </div></section>
 
   <section class="hs hs-alt" aria-labelledby="h-price"><div class="wrap hsplit">
@@ -1913,13 +1926,13 @@ function renderHome(){
     <ul class="hm">${mini(HOME_SAFETY)}</ul>
   </div></section>
 
-  <section class="hs hs-green" aria-labelledby="h-green"><div class="wrap hsplit">
+  <section class="hs hs-green hs-photo" aria-labelledby="h-green" style="background-image:url('${WMBG(GREEN_BG.file)}')"><div class="wrap hsplit">
     <div><span class="eyebrow">Durabilité</span>
       <h2 id="h-green">Moins de voitures, plus de ville</h2>
       <p class="hs-lead">Des véhicules pensés pour durer et une flotte rechargée sans camion.</p>
       <a class="btn ghost" href="#pourquoi-voi/durabilite">Nos engagements →</a></div>
     <ul class="hm">${mini(HOME_GREEN)}</ul>
-  </div></section>`;
+  </div>${bgCredit(GREEN_BG)}</section>`;
 }
 
 function renderHub(){
@@ -1931,7 +1944,7 @@ function renderHub(){
       <h1>Dans quels pays rouler avec <em>Voi</em> ?</h1>
       <p class="lead">Vélos et trottinettes électriques en libre-service dans plus de 130 villes européennes. Choisissez un pays sur la carte ou dans la liste pour voir les villes desservies.</p>
       <div class="stats">
-        ${VOI_FIGURES.map(k=>`<div class="stat"><b>${k[0]}</b><span>${esc(k[1])}</span></div>`).join("")}
+        ${VOI_FIGURES.map(k=>`<div class="stat"><b class="cnt">${k[0]}</b><span>${esc(k[1])}</span></div>`).join("")}
       </div>
     </section>
     <div id="mapslot"></div>
@@ -3723,7 +3736,7 @@ function renderWhy(){
     </section>
     <section class="why-figs">
       <h2>Voi en chiffres</h2>
-      <div class="stats">${WHY_KPIS.map((k,j)=>`<a class="stat rlink" href="#pourquoi-voi/${WHY_FIG_LINK[j]||"proximite"}"><b>${k[0]}</b><span>${esc(k[1])}</span></a>`).join("")}</div>
+      <div class="stats">${WHY_KPIS.map((k,j)=>`<a class="stat rlink" href="#pourquoi-voi/${WHY_FIG_LINK[j]||"proximite"}"><b class="cnt">${k[0]}</b><span>${esc(k[1])}</span></a>`).join("")}</div>
     </section>
     <h2 class="why-h">Nos engagements</h2>
     <div class="why-tiles">${WHY_THEMES.map((w,k)=>whyTile(w,k,false)).join("")}
@@ -4116,6 +4129,23 @@ document.addEventListener("click",onNav,true);
 document.addEventListener("keydown",onNav,true);
 const syncFromUrl=()=>{ const id=(location.hash||"").slice(1); if(id!==CURRENT){ CURRENT=id; route(); } };
 function initCarousels(){ document.querySelectorAll(".acar-track").forEach(acarDots); }
+/* Compteurs « Voi en chiffres » : défilent très vite de 0 jusqu'au chiffre quand ils apparaissent à l'écran. */
+function animateCount(el){
+  if(el.dataset.done) return; el.dataset.done="1";
+  const final=el.textContent.trim(), m=final.match(/^(\d(?:[\d\s\u00a0\u202f]*\d)?)(.*)$/);
+  if(!m) return;
+  const to=parseInt(m[1].replace(/\D/g,""),10), sepc=(m[1].match(/[\s\u00a0\u202f]/)||[""])[0], sep=!!sepc, suf=m[2];
+  if(!to || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const fmt=n=>sep?String(n).replace(/\B(?=(\d{3})+(?!\d))/g,sepc):String(n);
+  const dur=1100, t0=performance.now();
+  el.style.fontVariantNumeric="tabular-nums";
+  const step=now=>{ const t=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-t,2);
+    el.textContent=t<1?fmt(Math.round(to*e))+suf:final;
+    if(t<1) requestAnimationFrame(step); };
+  el.textContent=fmt(0)+suf; requestAnimationFrame(step);
+}
+const COUNT_IO="IntersectionObserver" in window ? new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ COUNT_IO.unobserve(e.target); animateCount(e.target); } }),{threshold:.4}) : null;
+function runCounters(){ document.querySelectorAll(".cnt:not([data-done])").forEach(el=>COUNT_IO?COUNT_IO.observe(el):0); }
 function route(){
   const id=CURRENT;
   VIEW.spotsFor=null;
@@ -4185,6 +4215,7 @@ const FEEDBACK_EMAIL = "";
   });
 })();
 window.addEventListener("hashchange",syncFromUrl);
+new MutationObserver(()=>{ if(document.querySelector(".cnt:not([data-done])")) runCounters(); }).observe(document.getElementById("app")||document.body,{childList:true,subtree:true});
 window.addEventListener("popstate",syncFromUrl);
 unlinkInternal();
 ARTICLES_READY.then(route,route);
