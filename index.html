@@ -243,12 +243,16 @@
   .hhow img{display:block;width:100%;height:auto}
   .hs-photo{position:relative;isolation:isolate;background-size:cover;background-position:center;background-color:var(--cream)}
   .hs-photo::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
-  .hs-how::before{background:linear-gradient(180deg,rgba(250,244,238,.9) 0%,rgba(250,244,238,.72) 45%,rgba(250,244,238,.6) 100%)}
-  .hs-green.hs-photo::before{background:linear-gradient(90deg,rgba(239,246,238,.94) 0%,rgba(239,246,238,.8) 50%,rgba(239,246,238,.45) 100%)}
+  .hs-how::before{background:linear-gradient(180deg,rgba(16,13,12,.72) 0%,rgba(16,13,12,.55) 55%,rgba(16,13,12,.62) 100%)}
+  .hs-green.hs-photo::before{background:linear-gradient(90deg,rgba(10,22,12,.78) 0%,rgba(10,22,12,.6) 55%,rgba(10,22,12,.42) 100%)}
+  .hs-photo h2{color:#fff}
+  .hs-photo .hs-lead{color:rgba(255,255,255,.88)}
+  .hs-photo .eyebrow{color:#FF8A7E}
+  .hs-photo .btn.ghost{background:#fff;border-color:#fff}
   .hs-photo .hsteps li{box-shadow:0 10px 30px rgba(0,0,0,.08)}
-  .hs-credit{position:absolute;right:14px;bottom:10px;font-size:11px;color:rgba(40,30,25,.65);background:rgba(255,255,255,.7);padding:2px 8px;border-radius:999px;text-decoration:none}
+  .hs-credit{position:absolute;right:14px;bottom:10px;font-size:11px;color:rgba(255,255,255,.8);background:rgba(0,0,0,.35);padding:2px 8px;border-radius:999px;text-decoration:none}
   .hs-credit:hover{text-decoration:underline}
-  @media (max-width:860px){ .hs-green.hs-photo::before{background:linear-gradient(180deg,rgba(239,246,238,.92),rgba(239,246,238,.8))} }
+  @media (max-width:860px){ .hs-green.hs-photo::before{background:linear-gradient(180deg,rgba(10,22,12,.72),rgba(10,22,12,.6))} }
   .hsteps{list-style:none;padding:0;margin:28px 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
   .hsteps li{background:#fff;border:1px solid var(--line);border-radius:24px;overflow:hidden;display:flex;flex-direction:column}
   .hs-alt .hsteps li{background:var(--cream)}
@@ -724,6 +728,7 @@
   .ddpanel{position:absolute;top:calc(100% + 22px);left:50%;transform:translate(-50%,6px);opacity:0;transition:opacity .18s,transform .18s;
     width:330px;background:#fff;border-radius:24px;box-shadow:0 18px 50px rgba(0,0,0,.18);padding:12px;z-index:40;text-align:left}
   body.ddopen .ddpanel{opacity:1;transform:translate(-50%,0)}
+  .ddpanel::before{content:"";position:absolute;left:0;right:0;top:-24px;height:24px}
   .ddpanel .dditem{display:flex;gap:14px;align-items:flex-start;margin:0!important;padding:14px 14px;border-radius:16px;color:var(--ink)!important;text-decoration:none;font-weight:400}
   .ddpanel .dditem:hover,.ddpanel .dditem.on{background:var(--cream)}
   .dditem .ddi{width:40px;height:40px;flex:none;border-radius:50%;background:var(--coral-l);display:grid;place-items:center;font-size:19px}
@@ -1844,7 +1849,7 @@ let query="";
    1 bienvenue + app · 2 nos véhicules · 3 comment l'utiliser (schéma) · 4 où rouler · 5 tarifs et pass · 6 sécurité · 7 durabilité */
 const HOME_PHOTO={file:"Guy with an electric VOI scooter in Helsinki, Finland, 2019.jpg", author:"Ilkka Jukarainen"};
 /* Photos de fond (Wikimedia Commons, licences libres) */
-const HOW_BG={file:"Voi bikes, St Bernard's Bridge - geograph.org.uk - 8318490.jpg", author:"Craig Wallace", lic:"CC BY-SA 2.0"};
+const HOW_BG={file:"Quai de Seine en piste cyclable DSC 4405.JPG", author:"Pline", lic:"Wikimedia Commons"};
 const GREEN_BG={file:"English Garden, Munchen.JPG", author:"Nicola Giorgione", lic:"Wikimedia Commons"};
 const WMBG=f=>"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(f.replace(/ /g,"_")).replace(/'/g,"%27")+"?width=1800";
 const bgCredit=b=>`<a class="hs-credit" href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(b.file.replace(/ /g,"_")).replace(/'/g,"%27")}" target="_blank" rel="noopener">Photo : ${esc(b.author)} · ${esc(b.lic)}</a>`;
@@ -3992,10 +3997,19 @@ function closeDropdown(){
   p.hidden=true; document.getElementById("ddshade").hidden=true;
 }
 document.addEventListener("click",e=>{
-  if(e.target.closest("#nav-more")){ e.preventDefault(); document.getElementById("ddpanel").hidden ? openDropdown() : closeDropdown(); return; }
+  if(e.target.closest("#nav-more")){ e.preventDefault(); const dd=document.getElementById("navdd");
+    if(dd.dataset.hover){ delete dd.dataset.hover; return; }
+    document.getElementById("ddpanel").hidden ? openDropdown() : closeDropdown(); return; }
   if(e.target.closest("#ddshade") || (e.target.closest(".dditem"))) { setTimeout(closeDropdown,0); }
 });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeDropdown(); });
+/* Au survol de la souris (ordinateur) : le menu s'ouvre sans cliquer et se ferme quand le curseur s'en va. */
+(function(){
+  const dd=document.getElementById("navdd"); if(!dd || !matchMedia("(hover:hover) and (pointer:fine)").matches) return;
+  let t=null;
+  dd.addEventListener("mouseenter",()=>{ clearTimeout(t); if(document.getElementById("ddpanel").hidden){ dd.dataset.hover="1"; openDropdown(); } });
+  dd.addEventListener("mouseleave",()=>{ clearTimeout(t); t=setTimeout(()=>{ if(dd.dataset.hover){ delete dd.dataset.hover; closeDropdown(); } },180); });
+})();
 
 /* ---------------- LE MAG : tous les articles du blog, par ville et par thème ---------------- */
 const MAG={country:"france", city:"paris", tag:"", shown:24};
