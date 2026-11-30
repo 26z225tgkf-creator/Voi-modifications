@@ -735,7 +735,7 @@
   .dditem b{display:block;font-size:16px;font-weight:700;letter-spacing:-.01em}
   .dditem.on b{color:var(--coral)}
   .dditem small{display:block;font-size:13.5px;color:var(--mute);margin-top:2px;line-height:1.35}
-  .ddshade{position:fixed;inset:0;background:rgba(20,16,15,.45);z-index:15;opacity:0;transition:opacity .18s}
+  .ddshade{position:fixed;inset:0;background:rgba(20,16,15,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);z-index:15;opacity:0;transition:opacity .18s}
   body.ddopen .ddshade{opacity:1}
   /* Le Mag */
   .maghero{padding:56px 0 18px;max-width:720px}
