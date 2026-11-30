@@ -846,6 +846,20 @@
   @keyframes srRoad{to{background-position:-44px 0}}
   @keyframes srLines{0%{opacity:.2;transform:translateX(4px)}50%{opacity:1}100%{opacity:.2;transform:translateX(-4px)}}
   @media (prefers-reduced-motion:reduce){ .sr-bike{animation:none;left:40%} .sr-wheel,.sr-road,.sr-lines,.sr-bike svg{animation:none} }
+  /* tuile Proximité : chemins animés */
+  .why-tile{position:relative}
+  .prox-map{position:absolute;right:28px;top:50%;width:min(42%,380px);height:auto;transform:translateY(-50%);pointer-events:none;overflow:visible}
+  .why-tile.small .prox-map{display:none}
+  .pm-p{fill:none;stroke:var(--coral);stroke-width:3.5;stroke-linecap:round;stroke-dasharray:420;stroke-dashoffset:420;opacity:.9}
+  .pm-pin circle{fill:#fff;stroke:var(--coral);stroke-width:3.5;transform-box:fill-box;transform-origin:center;transform:scale(0)}
+  .why-tile.in .pm-p{animation:pmDraw 6s ease-in-out infinite}
+  .why-tile.in .p2{animation-delay:.5s}.why-tile.in .p3{animation-delay:1s}.why-tile.in .p4{animation-delay:1.5s}
+  .why-tile.in .pm-pin circle{animation:pmPin 6s ease-in-out infinite}
+  .why-tile.in .n2 circle{animation-delay:.6s}.why-tile.in .n3 circle{animation-delay:1.1s}.why-tile.in .n4 circle{animation-delay:1.6s}.why-tile.in .n5 circle{animation-delay:2s}
+  @keyframes pmDraw{0%{stroke-dashoffset:420}40%,80%{stroke-dashoffset:0;opacity:.9}100%{stroke-dashoffset:0;opacity:0}}
+  @keyframes pmPin{0%,8%{transform:scale(0)}16%{transform:scale(1.35)}22%,85%{transform:scale(1)}100%{transform:scale(0)}}
+  @media (max-width:860px){ .prox-map{position:static;transform:none;width:100%;max-width:360px;margin:6px 0 0} }
+  @media (prefers-reduced-motion:reduce){ .pm-p{stroke-dashoffset:0;animation:none!important} .pm-pin circle{transform:none;animation:none!important} }
   .why-tile.wide{grid-column:1/-1;min-height:260px}
   /* apparition au défilement : les blocs montent l'un après l'autre */
   .why-tile.rv{opacity:0;transform:translateY(34px) scale(.97);transition:opacity .6s cubic-bezier(.2,.7,.2,1) var(--d,0s),transform .6s cubic-bezier(.2,.7,.2,1) var(--d,0s),box-shadow .25s ease}
@@ -3753,10 +3767,23 @@ function renderWhyPage(pid){
     ${appBand()}
   </div>`;
 }
+/* Tuile Proximité : petits chemins qui se tracent entre des points, comme des trajets sur une carte */
+const PROX_PATHS=`<svg class="prox-map" viewBox="0 0 360 200" aria-hidden="true">
+  <path class="pm-p p1" d="M28 160 C 80 150, 90 90, 150 96 S 230 60, 262 40"/>
+  <path class="pm-p p2" d="M150 96 C 170 130, 220 150, 300 150"/>
+  <path class="pm-p p3" d="M262 40 C 300 60, 320 90, 300 150"/>
+  <path class="pm-p p4" d="M28 160 C 60 120, 40 70, 92 42"/>
+  <g class="pm-pin n1"><circle cx="28" cy="160" r="7"/></g>
+  <g class="pm-pin n2"><circle cx="150" cy="96" r="7"/></g>
+  <g class="pm-pin n3"><circle cx="262" cy="40" r="7"/></g>
+  <g class="pm-pin n4"><circle cx="300" cy="150" r="7"/></g>
+  <g class="pm-pin n5"><circle cx="92" cy="42" r="7"/></g>
+</svg>`;
 function whyTile(w,k,small){
   const href = WHY_IDS[k]==="securite" ? "#securite" : "#pourquoi-voi/"+WHY_IDS[k];   /* la tuile Sécurité renvoie directement à la page Sécurité */
   return `<a class="why-tile ${w.tone}${w.wide&&!small?" wide":""}${small?" small":""}" href="${href}">
         <div class="wt-top"><span class="wt-ic" aria-hidden="true">${w.ic}</span><span class="wt-go" aria-hidden="true">→</span></div>
+        ${WHY_IDS[k]==="proximite"?PROX_PATHS:""}
         <h3>${esc(w.tag)}</h3>
         <p class="wt-line">${esc(w.line)}</p>
         ${w.big?`<div class="wt-big"><b>${esc(w.big[0])}</b><span>${esc(w.big[1])}</span></div>`:`<div class="wt-big"></div>`}
