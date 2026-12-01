@@ -260,8 +260,8 @@
   .pg-bg{position:absolute;left:0;right:0;top:0;height:min(1150px,140vh);z-index:-1;pointer-events:none;opacity:0;transition:opacity .6s ease;
     -webkit-mask-image:linear-gradient(to bottom,#000 60%,transparent);mask-image:linear-gradient(to bottom,#000 60%,transparent)}
   .pg-bg.on{opacity:1}
-  .pg-bg::before{content:"";position:absolute;inset:0;background:var(--bg) center 35%/cover no-repeat;filter:blur(2px) saturate(1.05)}
-  .pg-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(250,244,238,.62) 0%,rgba(250,244,238,.74) 45%,rgba(250,244,238,.9) 100%)}
+  .pg-bg::before{content:"";position:absolute;inset:0;background:var(--bg) center 35%/cover no-repeat;filter:saturate(1.05)}
+  .pg-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(250,244,238,.55) 0%,rgba(250,244,238,.68) 45%,rgba(250,244,238,.88) 100%)}
   .pg-credit{position:absolute;right:16px;top:10px;z-index:1;pointer-events:auto;font-size:11px;color:var(--mute);text-decoration:none;background:rgba(255,255,255,.6);padding:2px 8px;border-radius:999px}
   .pg-credit:hover{text-decoration:underline}
   .hs-photo{position:relative;isolation:isolate;background-size:cover;background-position:center;background-color:var(--cream)}
@@ -2073,7 +2073,7 @@ function setPageBg(slugs, fallback){
   const el=document.createElement("div"); el.className="pg-bg"; el.setAttribute("aria-hidden","true");
   $app.prepend(el);
   const apply=ph=>{ if(!ph||!el.isConnected) return;
-    el.style.setProperty("--bg",`url('${whyBgUrl(ph.file)}')`); el.classList.add("on");
+    el.style.setProperty("--bg",`url('${whyBgUrl(ph.file).replace(/width=\d+/,'width=2400')}')`); el.classList.add("on");
     const cr=document.createElement("a"); cr.className="pg-credit"; cr.href=WMPAGE(ph.file); cr.target="_blank"; cr.rel="noopener";
     cr.textContent="Photo de fond : "+(ph.author&&!/crédité|Wikimedia/.test(ph.author)?ph.author:ph.file.replace(/\.(jpe?g|png)$/i,""))+", via Wikimedia Commons";
     el.appendChild(cr); };
