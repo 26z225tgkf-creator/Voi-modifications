@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<link rel="preconnect" href="https://www.youtube-nocookie.com"><link rel="preconnect" href="https://i.ytimg.com"><link rel="preconnect" href="https://www.google.com"><link rel="dns-prefetch" href="https://googlevideo.com">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Voi en Europe — Nos pays</title>
@@ -213,8 +214,8 @@
   .hh-yt{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border:0;pointer-events:none;opacity:0;transition:opacity 1s ease;
     width:max(100%,calc(min(84vh,740px)*16/9));height:max(min(84vh,740px),56.25vw);min-width:1280px;min-height:720px}
   .hh-yt.on{opacity:1}
-  .home-hero2.hh-ytmode{background:#141110}
-  .home-hero2.hh-ytmode .hh-yt{transition:opacity .45s ease}
+  .home-hero2.hh-ytmode{background:var(--ytposter) center/cover no-repeat,#141110}
+  .home-hero2.hh-ytmode .hh-yt{transition:opacity .25s ease}
 
   /* photo d'accueil animée : zoom et déplacement lents, en continu */
   .hh-kb{transform-origin:60% 45%;animation:hhKb 22s ease-in-out infinite alternate;will-change:transform}
@@ -1995,7 +1996,7 @@ function renderHome(){
   const src="https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(HOME_PHOTO.file.replace(/ /g,"_"))+"?width=1800";
   const mini=l=>l.map(x=>`<li><span class="hm-ic">${x[0]}</span><span><b>${esc(x[1])}</b><small>${esc(x[2])}</small></span></li>`).join("");
   $app.innerHTML=`
-  <section class="home-hero2${HERO_YT()?" hh-ytmode":""}" aria-labelledby="h-welcome">
+  <section class="home-hero2${HERO_YT()?" hh-ytmode":""}" aria-labelledby="h-welcome"${HERO_YT()?` style="--ytposter:url('https://i.ytimg.com/vi/${HOME_YT.id}/maxresdefault.jpg')"`:""}>
     ${HERO_YT()?"":`<img class="hh-img${HOME_HERO_MODE==="photo"?" hh-kb":""}" src="${src}" alt="" onerror="const c=this.parentNode.querySelector('.hh-credit');if(c)c.remove();this.remove()">`}
     ${HERO_YT()?`<iframe class="hh-yt" title="${esc(HOME_YT.title)}" aria-hidden="true" tabindex="-1" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"
       src="https://www.youtube-nocookie.com/embed/${HOME_YT.id}?autoplay=1&mute=1&loop=1&playlist=${HOME_YT.id}&controls=0&disablekb=1&fs=0&iv_load_policy=3&modestbranding=1&playsinline=1&rel=0&vq=hd1080&hd=1&enablejsapi=1"
