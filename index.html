@@ -213,6 +213,8 @@
   .hh-yt{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border:0;pointer-events:none;opacity:0;transition:opacity 1s ease;
     width:max(100%,calc(min(84vh,740px)*16/9));height:max(min(84vh,740px),56.25vw);min-width:1280px;min-height:720px}
   .hh-yt.on{opacity:1}
+  .home-hero2.hh-ytmode{background:#141110}
+  .home-hero2.hh-ytmode .hh-yt{transition:opacity .45s ease}
 
   /* photo d'accueil animée : zoom et déplacement lents, en continu */
   .hh-kb{transform-origin:60% 45%;animation:hhKb 22s ease-in-out infinite alternate;will-change:transform}
@@ -1935,7 +1937,19 @@ function fitHeroYT(){
   const w=Math.max(h.width,h.height*16/9), hh=Math.max(h.height,h.width*9/16);
   f.style.width=w+"px"; f.style.height=hh+"px";
 }
-addEventListener("resize",fitHeroYT);   /* "fixe" : photo Voi fixe · "photo" : photo Voi animée (zoom lent) · "video" : vidéo de fond ci-dessous */
+addEventListener("resize",fitHeroYT);
+const HERO_YT=()=>HOME_HERO_MODE==="youtube"&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* La vidéo s'affiche dès que YouTube signale qu'elle joue (état 1) ; sécurité : au bout de 4 s quoi qu'il arrive */
+function heroYTListen(f){
+  const show=()=>f.classList.add("on");
+  try{ f.contentWindow.postMessage(JSON.stringify({event:"listening",id:"hero"}),"*"); }catch(e){}
+  const onMsg=e=>{ if(!/youtube(-nocookie)?\.com$/.test(new URL(e.origin).hostname)) return;
+    let d; try{ d=typeof e.data==="string"?JSON.parse(e.data):e.data; }catch(_){ return; }
+    const st=d&&d.info&&(d.info.playerState!==undefined?d.info.playerState:null);
+    if(st===1 || (d&&d.event==="onStateChange"&&d.info===1) || (d&&d.info&&d.info.currentTime>0)){ show(); removeEventListener("message",onMsg); } };
+  addEventListener("message",onMsg);
+  setTimeout(show,4000);
+}   /* "fixe" : photo Voi fixe · "photo" : photo Voi animée (zoom lent) · "video" : vidéo de fond ci-dessous */
 const HOME_VIDEOS=[   /* essayées dans l'ordre ; la première qui se charge est affichée */
   {file:"Pedestrians in Buchanan Street, Glasgow.webm", author:"University of Edinburgh", src:"https://upload.wikimedia.org/wikipedia/commons/transcoded/c/ce/Pedestrians_in_Buchanan_Street%2C_Glasgow.webm/Pedestrians_in_Buchanan_Street%2C_Glasgow.webm.720p.vp9.webm"},
   {file:"Pedestrians in Buchanan Street, Glasgow.webm", author:"University of Edinburgh", src:"https://upload.wikimedia.org/wikipedia/commons/transcoded/c/ce/Pedestrians_in_Buchanan_Street%2C_Glasgow.webm/Pedestrians_in_Buchanan_Street%2C_Glasgow.webm.1080p.vp9.webm"},
@@ -1981,11 +1995,11 @@ function renderHome(){
   const src="https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(HOME_PHOTO.file.replace(/ /g,"_"))+"?width=1800";
   const mini=l=>l.map(x=>`<li><span class="hm-ic">${x[0]}</span><span><b>${esc(x[1])}</b><small>${esc(x[2])}</small></span></li>`).join("");
   $app.innerHTML=`
-  <section class="home-hero2" aria-labelledby="h-welcome">
-    <img class="hh-img${HOME_HERO_MODE==="photo"?" hh-kb":""}" src="${src}" alt="" onerror="const c=this.parentNode.querySelector('.hh-credit');if(c)c.remove();this.remove()">
-    ${HOME_HERO_MODE==="youtube"&&!matchMedia("(prefers-reduced-motion: reduce)").matches?`<iframe class="hh-yt" title="${esc(HOME_YT.title)}" aria-hidden="true" tabindex="-1" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"
-      src="https://www.youtube-nocookie.com/embed/${HOME_YT.id}?autoplay=1&mute=1&loop=1&playlist=${HOME_YT.id}&controls=0&disablekb=1&fs=0&iv_load_policy=3&modestbranding=1&playsinline=1&rel=0&vq=hd1080&hd=1"
-      onload="fitHeroYT();setTimeout(()=>this.classList.add('on'),1800);const c=this.parentNode.querySelector('.hh-credit');if(c){c.href='https://www.youtube.com/watch?v=${HOME_YT.id}';c.textContent='Vidéo : Voi, sur YouTube';}"></iframe>`:""}
+  <section class="home-hero2${HERO_YT()?" hh-ytmode":""}" aria-labelledby="h-welcome">
+    ${HERO_YT()?"":`<img class="hh-img${HOME_HERO_MODE==="photo"?" hh-kb":""}" src="${src}" alt="" onerror="const c=this.parentNode.querySelector('.hh-credit');if(c)c.remove();this.remove()">`}
+    ${HERO_YT()?`<iframe class="hh-yt" title="${esc(HOME_YT.title)}" aria-hidden="true" tabindex="-1" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"
+      src="https://www.youtube-nocookie.com/embed/${HOME_YT.id}?autoplay=1&mute=1&loop=1&playlist=${HOME_YT.id}&controls=0&disablekb=1&fs=0&iv_load_policy=3&modestbranding=1&playsinline=1&rel=0&vq=hd1080&hd=1&enablejsapi=1"
+      onload="fitHeroYT();heroYTListen(this);const c=this.parentNode.querySelector('.hh-credit');if(c){c.href='https://www.youtube.com/watch?v=${HOME_YT.id}';c.textContent='Vidéo : Voi, sur YouTube';}"></iframe>`:""}
     ${HOME_HERO_MODE!=="video"||matchMedia("(prefers-reduced-motion: reduce)").matches?"":`<video class="hh-img hh-vid" autoplay muted loop playsinline preload="auto" poster="${src}" aria-hidden="true" onplaying="heroVideoPlaying(this)">${HOME_VIDEOS.map((x,k)=>`<source src="${x.src}" type="video/webm"${k===HOME_VIDEOS.length-1?` onerror="this.parentNode.remove()"`:""}>`).join("")}</video>`}
     <div class="hh-shade" aria-hidden="true"></div>
     <div class="wrap hh-in">
