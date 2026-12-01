@@ -209,6 +209,11 @@
   .home-hero2{position:relative;min-height:min(84vh,740px);display:flex;align-items:flex-end;overflow:hidden;background:linear-gradient(135deg,var(--coral),var(--coral-d));color:#fff}
   .hh-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%}
   .hh-vid{opacity:0;transition:opacity .8s ease}.hh-vid.on{opacity:1}
+  /* photo d'accueil animée : zoom et déplacement lents, en continu */
+  .hh-kb{transform-origin:60% 45%;animation:hhKb 22s ease-in-out infinite alternate;will-change:transform}
+  @keyframes hhKb{0%{transform:scale(1.04) translate(0,0)}50%{transform:scale(1.13) translate(-1.6%,-1%)}100%{transform:scale(1.2) translate(1.2%,-2%)}}
+  @media (prefers-reduced-motion:reduce){ .hh-kb{animation:none} }
+
   .hh-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 25%,rgba(0,0,0,.66))}
   .hh-in{position:relative;padding-top:120px;padding-bottom:64px;width:100%}
   .hh-eyebrow{display:inline-block;font-weight:700;font-size:14px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:12px;color:#fff;opacity:.9}
@@ -1900,6 +1905,7 @@ let query="";
    1 bienvenue + app · 2 nos véhicules · 3 comment l'utiliser (schéma) · 4 où rouler · 5 tarifs et pass · 6 sécurité · 7 durabilité */
 const HOME_PHOTO={file:"Guy with an electric VOI scooter in Helsinki, Finland, 2019.jpg", author:"Ilkka Jukarainen"};
 /* Vidéo de fond de l'accueil (Wikimedia Commons) : cyclistes à l'heure de pointe ; la photo reste affichée si la vidéo ne se charge pas */
+const HOME_HERO_MODE="photo";   /* "photo" : photo Voi animée (zoom lent) · "video" : vidéo de fond ci-dessous */
 const HOME_VIDEOS=[   /* essayées dans l'ordre ; la première qui se charge est affichée */
   {file:"Pedestrians in Buchanan Street, Glasgow.webm", author:"University of Edinburgh", src:"https://upload.wikimedia.org/wikipedia/commons/transcoded/c/ce/Pedestrians_in_Buchanan_Street%2C_Glasgow.webm/Pedestrians_in_Buchanan_Street%2C_Glasgow.webm.720p.vp9.webm"},
   {file:"Pedestrians in Buchanan Street, Glasgow.webm", author:"University of Edinburgh", src:"https://upload.wikimedia.org/wikipedia/commons/transcoded/c/ce/Pedestrians_in_Buchanan_Street%2C_Glasgow.webm/Pedestrians_in_Buchanan_Street%2C_Glasgow.webm.1080p.vp9.webm"},
@@ -1946,8 +1952,8 @@ function renderHome(){
   const mini=l=>l.map(x=>`<li><span class="hm-ic">${x[0]}</span><span><b>${esc(x[1])}</b><small>${esc(x[2])}</small></span></li>`).join("");
   $app.innerHTML=`
   <section class="home-hero2" aria-labelledby="h-welcome">
-    <img class="hh-img" src="${src}" alt="" onerror="const c=this.parentNode.querySelector('.hh-credit');if(c)c.remove();this.remove()">
-    ${matchMedia("(prefers-reduced-motion: reduce)").matches?"":`<video class="hh-img hh-vid" autoplay muted loop playsinline preload="auto" poster="${src}" aria-hidden="true" onplaying="heroVideoPlaying(this)">${HOME_VIDEOS.map((x,k)=>`<source src="${x.src}" type="video/webm"${k===HOME_VIDEOS.length-1?` onerror="this.parentNode.remove()"`:""}>`).join("")}</video>`}
+    <img class="hh-img${HOME_HERO_MODE==="photo"?" hh-kb":""}" src="${src}" alt="" onerror="const c=this.parentNode.querySelector('.hh-credit');if(c)c.remove();this.remove()">
+    ${HOME_HERO_MODE!=="video"||matchMedia("(prefers-reduced-motion: reduce)").matches?"":`<video class="hh-img hh-vid" autoplay muted loop playsinline preload="auto" poster="${src}" aria-hidden="true" onplaying="heroVideoPlaying(this)">${HOME_VIDEOS.map((x,k)=>`<source src="${x.src}" type="video/webm"${k===HOME_VIDEOS.length-1?` onerror="this.parentNode.remove()"`:""}>`).join("")}</video>`}
     <div class="hh-shade" aria-hidden="true"></div>
     <div class="wrap hh-in">
       <span class="hh-eyebrow">Bienvenue chez <span class="voi-c">Voi</span></span>
