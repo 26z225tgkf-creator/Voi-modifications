@@ -1944,6 +1944,9 @@ const HERO_YT=()=>HOME_HERO_MODE==="youtube"&&!matchMedia("(prefers-reduced-moti
 /* La vidéo ne s'affiche que quand YouTube signale qu'elle joue (état 1). Si elle ne démarre pas
    (lecture automatique bloquée, mode économie d'énergie…) ou se met en pause, on garde l'image d'aperçu :
    le bouton « Lecture » de YouTube n'est jamais visible. */
+/* Sur téléphone, YouTube affiche ses boutons (précédent / pause / suivant) pendant ~3 s à chaque démarrage,
+   même avec controls=0 : on attend qu'ils disparaissent avant de montrer la vidéo. */
+const YT_DELAY=matchMedia("(hover: none), (pointer: coarse)").matches?3800:300;
 function heroYTListen(f){
   const ping=()=>{ try{ f.contentWindow.postMessage(JSON.stringify({event:"listening",id:"hero"}),"*"); }catch(e){} };
   ping(); let n=0; const t=setInterval(()=>{ if(++n>10||!f.isConnected) clearInterval(t); else ping(); },500);
@@ -1952,8 +1955,8 @@ function heroYTListen(f){
     let d; try{ d=typeof e.data==="string"?JSON.parse(e.data):e.data; }catch(_){ return; }
     if(!d) return; clearInterval(t);
     const st=d.event==="onStateChange"?d.info:(d.info&&d.info.playerState!==undefined?d.info.playerState:null);
-    if(st===1) f.classList.add("on");
-    else if(st===-1||st===2||st===5) f.classList.remove("on"); };
+    if(st===1){ if(!f.classList.contains("on")&&!f._wait) f._wait=setTimeout(()=>{ f._wait=0; f.classList.add("on"); },YT_DELAY); }
+    else if(st===-1||st===2||st===5||st===0){ clearTimeout(f._wait); f._wait=0; f.classList.remove("on"); } };
   addEventListener("message",onMsg);
 }   /* "fixe" : photo Voi fixe · "photo" : photo Voi animée (zoom lent) · "video" : vidéo de fond ci-dessous */
 const HOME_VIDEOS=[   /* essayées dans l'ordre ; la première qui se charge est affichée */
