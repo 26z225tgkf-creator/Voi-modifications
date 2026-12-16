@@ -1941,16 +1941,20 @@ function fitHeroYT(){
 }
 addEventListener("resize",fitHeroYT);
 const HERO_YT=()=>HOME_HERO_MODE==="youtube"&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
-/* La vidéo s'affiche dès que YouTube signale qu'elle joue (état 1) ; sécurité : au bout de 4 s quoi qu'il arrive */
+/* La vidéo ne s'affiche que quand YouTube signale qu'elle joue (état 1). Si elle ne démarre pas
+   (lecture automatique bloquée, mode économie d'énergie…) ou se met en pause, on garde l'image d'aperçu :
+   le bouton « Lecture » de YouTube n'est jamais visible. */
 function heroYTListen(f){
-  const show=()=>f.classList.add("on");
-  try{ f.contentWindow.postMessage(JSON.stringify({event:"listening",id:"hero"}),"*"); }catch(e){}
-  const onMsg=e=>{ if(!/youtube(-nocookie)?\.com$/.test(new URL(e.origin).hostname)) return;
+  const ping=()=>{ try{ f.contentWindow.postMessage(JSON.stringify({event:"listening",id:"hero"}),"*"); }catch(e){} };
+  ping(); let n=0; const t=setInterval(()=>{ if(++n>10||!f.isConnected) clearInterval(t); else ping(); },500);
+  const onMsg=e=>{ if(!f.isConnected){ removeEventListener("message",onMsg); return; }
+    if(e.source!==f.contentWindow) return;
     let d; try{ d=typeof e.data==="string"?JSON.parse(e.data):e.data; }catch(_){ return; }
-    const st=d&&d.info&&(d.info.playerState!==undefined?d.info.playerState:null);
-    if(st===1 || (d&&d.event==="onStateChange"&&d.info===1) || (d&&d.info&&d.info.currentTime>0)){ show(); removeEventListener("message",onMsg); } };
+    if(!d) return; clearInterval(t);
+    const st=d.event==="onStateChange"?d.info:(d.info&&d.info.playerState!==undefined?d.info.playerState:null);
+    if(st===1) f.classList.add("on");
+    else if(st===-1||st===2||st===5) f.classList.remove("on"); };
   addEventListener("message",onMsg);
-  setTimeout(show,4000);
 }   /* "fixe" : photo Voi fixe · "photo" : photo Voi animée (zoom lent) · "video" : vidéo de fond ci-dessous */
 const HOME_VIDEOS=[   /* essayées dans l'ordre ; la première qui se charge est affichée */
   {file:"Pedestrians in Buchanan Street, Glasgow.webm", author:"University of Edinburgh", src:"https://upload.wikimedia.org/wikipedia/commons/transcoded/c/ce/Pedestrians_in_Buchanan_Street%2C_Glasgow.webm/Pedestrians_in_Buchanan_Street%2C_Glasgow.webm.720p.vp9.webm"},
